@@ -1,0 +1,30 @@
+# Go
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+coverage.html
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Envs e segredos
+.env
+.env.local
+keys/privateKey.pem
+
+# Build
+bin/
+dist/
+
+# Docker
+*.pid

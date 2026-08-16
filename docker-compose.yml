@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: starkbank
+      POSTGRES_PASSWORD: starkbank
+      POSTGRES_DB: starkbank
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U starkbank -d starkbank"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      STARKBANK_ENVIRONMENT: sandbox
+      STARKBANK_PROJECT_ID: ${STARKBANK_PROJECT_ID}
+      STARKBANK_PRIVATE_KEY_PATH: /app/keys/privateKey.pem
+      DATABASE_URL: postgres://starkbank:starkbank@db:5432/starkbank?sslmode=disable
+      HTTP_PORT: 8080
+      INVOICE_MIN_PER_BATCH: "8"
+      INVOICE_MAX_PER_BATCH: "12"
+      INVOICE_INTERVAL: 3h
+      INVOICE_TOTAL_DURATION: 24h
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
